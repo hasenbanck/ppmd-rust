@@ -31,6 +31,26 @@ impl<R: Read> Ppmd7aDecoder<R> {
         })
     }
 
+    /// Returns `true` if the code of the range decoder is zero.
+    ///
+    /// The code is zero after the decoder has decoded the last symbol that the encoder wrote.
+    /// Call this function only at this position. The code can also be zero at an earlier
+    /// position, and the result has a meaning only at the end of the stream.
+    ///
+    /// A valid stream always returns `true` at its end. A `false` result at the end proves that
+    /// the stream is damaged.
+    ///
+    /// For a stream without an end marker, the caller must know the size of the uncompressed
+    /// data. Read exactly this number of bytes, then call this function. If the decoder returns
+    /// fewer bytes, the stream is truncated and the result of this function has no meaning.
+    ///
+    /// For a stream with an end marker, the end marker is the last symbol. Read until
+    /// [`read`](Read::read) returns `Ok(0)`, then call this function. `read` makes the same
+    /// check when it decodes the end marker and returns an error if the check fails.
+    pub fn is_finished_ok(&self) -> bool {
+        self.ppmd.range_decoder_code() == 0
+    }
+
     /// Gets a reference to the underlying reader.
     pub fn get_ref(&self) -> &R {
         self.ppmd.get_ref()
