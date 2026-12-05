@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added `is_finished_ok()` to `Ppmd7Decoder`, `Ppmd7aDecoder` and `Ppmd8Decoder`, which reports whether the
+  code of the range decoder is zero. It makes it possible to validate streams without an end marker.
+
 ## 1.5.2 - 2026-10-21
 
 ### Changed

@@ -107,6 +107,35 @@ mod test {
     }
 
     #[test]
+    fn ppmd7decoder_is_finished_ok_without_end_marker() {
+        let test_data = include_str!("../tests/fixtures/text/apache2.txt");
+
+        let mut data = Vec::new();
+        {
+            let mut encoder = Ppmd7Encoder::new(&mut data, ORDER, MEM_SIZE).unwrap();
+            encoder.write_all(test_data.as_bytes()).unwrap();
+            encoder.finish(false).unwrap();
+        }
+
+        let decode = |data: &[u8]| {
+            let mut decoder = Ppmd7Decoder::new(data, ORDER, MEM_SIZE).unwrap();
+            let mut decoded = vec![0; test_data.len()];
+            decoder.read_exact(&mut decoded).unwrap();
+            (decoded, decoder.is_finished_ok())
+        };
+
+        let (decoded, finished_ok) = decode(&data);
+        assert_eq!(decoded, test_data.as_bytes());
+        assert!(finished_ok);
+
+        let last = data.len() - 1;
+        data[last] ^= 0x01;
+        let (decoded, finished_ok) = decode(&data);
+        assert_eq!(decoded, test_data.as_bytes());
+        assert!(!finished_ok);
+    }
+
+    #[test]
     fn ppmd7encoder_with_end_marker() {
         let test_data = include_str!("../tests/fixtures/text/apache2.txt");
 
